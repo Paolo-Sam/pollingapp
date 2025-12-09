@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Voting Interface</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f4; }
+        .poll-container { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); max-width: 600px; margin: auto; }
+        h1 { color: #007bff; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        button { padding: 12px 20px; margin: 10px 0; cursor: pointer; background-color: #28a745; color: white; border: none; border-radius: 6px; font-size: 18px; width: 100%; transition: background-color 0.3s; }
+        button:hover { background-color: #1e7e34; }
+        .disabled-btn { background-color: #6c757d; cursor: not-allowed; }
+        #message { margin-top: 20px; padding: 15px; border-radius: 4px; font-weight: bold; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        #poll-question { font-size: 1.5em; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="poll-container">
+    <h1>🗳️ User Vote Page</h1>
+    <p id="poll-question">Loading Poll...</p>
+    
+    <div id="vote-buttons">
+        <button id="option-1-btn" onclick="sendVote(1)">Vote for Option 1</button>
+        <button id="option-2-btn" onclick="sendVote(2)">Vote for Option 2</button>
+    </div>
+
+    <div id="message"></div>
+</div>
+
+<script>
+    // NOTE: In a real app, the Poll ID would come from the URL path. 
+    const POLL_ID = 1; // <--- CHANGE THIS ID TO MATCH THE POLL YOU CREATED
+    const BASE_URL = '/api/polls';
+    const messageElement = document.getElementById('message');
+    const questionElement = document.getElementById('poll-question');
+    const option1Btn = document.getElementById('option-1-btn');
+    const option2Btn = document.getElementById('option-2-btn');
+
+    // Fetch poll details to populate the buttons/question
+    async function fetchPollDetails() {
+        try {
+            const response = await fetch(`${BASE_URL}/${POLL_ID}`);
+            if (!response.ok) {
+                questionElement.textContent = `Error: Poll ID ${POLL_ID} not found or access denied.`;
+                return;
+            }
+            const data = await response.json();
+            questionElement.textContent = `Question: ${data.question}`;
+            option1Btn.textContent = `Vote for: ${data.option1}`;
+            option2Btn.textContent = `Vote for: ${data.option2}`;
+        } catch (error) {
+            questionElement.textContent = 'Error connecting to the API.';
+        }
+    }
+
+    async function sendVote(option) {
+        const url = `${BASE_URL}/${POLL_ID}/vote/${option}`;
+        messageElement.className = '';
+        messageElement.textContent = 'Sending vote...';
+        
+        // Disable buttons temporarily
+        option1Btn.disabled = true;
+        option2Btn.disabled = true;
+
+        try {
+            const response = await fetch(url, { method: 'POST' });
+
+            if (response.status === 403) {
+                messageElement.className = 'error';
+                messageElement.textContent = '❌ You have already voted on this poll (single-vote rule enforced).';
+            } else if (response.status === 401) {
+                messageElement.className = 'error';
+                messageElement.textContent = '❌ Unauthorized. Please login as a regular user (ROLE_USER).';
+            } else if (response.ok) {
+                messageElement.className = 'success';
+                messageElement.textContent = `✅ Vote for Option ${option} recorded successfully!`;
+            } else {
+                 const errorText = await response.text();
+                 messageElement.className = 'error';
+                 messageElement.textContent = `❌ API Error (${response.status}): ${errorText}`;
+            }
+
+        } catch (error) {
+            messageElement.className = 'error';
+            messageElement.textContent = `❌ Network Error: Could not connect to API.`;
+        } finally {
+            // Re-enable only if voting failed due to network error, otherwise keep them disabled
+            if (messageElement.className === 'error' && messageElement.textContent.includes('Network Error')) {
+                option1Btn.disabled = false;
+                option2Btn.disabled = false;
+            } else {
+                option1Btn.className = 'disabled-btn';
+                option2Btn.className = 'disabled-btn';
+            }
+        }
+    }
+
+    fetchPollDetails();
+</script>
+</body>
+</html>

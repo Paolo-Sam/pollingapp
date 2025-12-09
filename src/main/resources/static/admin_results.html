@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Poll Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #e9ecef; }
+        .results-container { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); max-width: 700px; margin: auto; }
+        h1 { color: #dc3545; border-bottom: 3px solid #dc3545; padding-bottom: 10px; margin-bottom: 30px; }
+        .result-item { padding: 15px; border-radius: 6px; margin-bottom: 15px; font-size: 1.1em; }
+        .total { background-color: #ffc107; font-weight: bold; color: #333; }
+        .option1 { background-color: #e0f7fa; }
+        .option2 { background-color: #fce4ec; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 10px; border-radius: 4px; }
+        #poll-question { font-size: 1.8em; font-weight: bold; margin-bottom: 20px; color: #343a40; }
+    </style>
+</head>
+<body>
+
+<div class="results-container">
+    <h1>👑 Admin Poll Results Dashboard</h1>
+    <p id="poll-question">Loading Poll ID 1 Results...</p>
+    
+    <div id="results-data">
+        <p class="error">Attempting to fetch results. Ensure you are logged in as an ADMIN.</p>
+    </div>
+</div>
+
+<script>
+    // NOTE: In a real app, the Poll ID would come from a list or URL
+    const POLL_ID = 1; // <--- CHANGE THIS ID TO MATCH THE POLL YOU WANT TO VIEW
+    const RESULTS_URL = `/api/polls/admin/${POLL_ID}/results`;
+    const dataElement = document.getElementById('results-data');
+    const questionElement = document.getElementById('poll-question');
+
+    async function fetchResults() {
+        dataElement.innerHTML = 'Fetching results...';
+
+        try {
+            const response = await fetch(RESULTS_URL);
+
+            if (response.status === 401 || response.status === 403) {
+                // Not authenticated or not an admin
+                dataElement.className = 'error';
+                dataElement.innerHTML = '❌ **Access Denied.** You must be logged in as a **ROLE\_ADMIN** to view these results.';
+                questionElement.textContent = 'Unauthorized';
+                return;
+            }
+            
+            if (!response.ok) {
+                throw new Error(`API returned status ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            questionElement.textContent = `Question: ${data.question}`;
+            
+            dataElement.innerHTML = `
+                <div class="result-item total">
+                    📊 Total Votes Cast: ${data.totalVotes}
+                </div>
+                <div class="result-item option1">
+                    Option 1 Votes: ${data.option1Votes}
+                </div>
+                <div class="result-item option2">
+                    Option 2 Votes: ${data.option2Votes}
+                </div>
+            `;
+
+        } catch (error) {
+            dataElement.className = 'error';
+            dataElement.innerHTML = `❌ **Error:** Could not fetch results. Details: ${error.message}.`;
+        }
+    }
+
+    fetchResults();
+</script>
+</body>
+</html>

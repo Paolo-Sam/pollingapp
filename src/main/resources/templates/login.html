@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Polling App API</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f8f9fa; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .login-container { background: #ffffff; padding: 40px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); width: 350px; }
+        h1 { color: #007bff; text-align: center; margin-bottom: 30px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; transition: background-color 0.3s; }
+        button:hover { background-color: #0056b3; }
+        .error { color: #dc3545; background-color: #f8d7da; border: 1px solid #f5c6cb; padding: 10px; border-radius: 5px; margin-bottom: 15px; text-align: center; }
+        .message { color: #155724; background-color: #d4edda; border: 1px solid #c3e6cb; padding: 10px; border-radius: 5px; margin-bottom: 15px; text-align: center; }
+        /* NEW STYLE for the registration link */
+        .registration-link { text-align: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;}
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <h1>🗳️ Polling App Login</h1>
+    
+    <div th:if="${param.error}" class="error">
+        Invalid username or password.
+    </div>
+    
+    <div th:if="${param.logout}" class="message">
+        You have been successfully logged out.
+    </div>
+
+    <form method="POST" action="/login">
+        
+        <div>
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required autofocus>
+        </div>
+        
+        <div>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        
+        <button type="submit">Login</button>
+    </form>
+    
+    <div class="registration-link">
+        <a href="/register">Need an account? Sign Up here.</a>
+    </div>
+
+</div>
+
+</body>
+</html>
